@@ -1,14 +1,12 @@
 ---
 import InteractiveTiles from "../components/InteractiveTiles.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import SiteSidebar from "../components/SiteSidebar.astro";
 import { siteConfig } from "../config";
 import "../styles/global.css";
 
 interface Props {
   title?: string;
   description?: string;
-  showSidebar?: boolean;
   wideContent?: boolean;
   narrowContent?: boolean;
   fillViewport?: boolean;
@@ -19,7 +17,6 @@ interface Props {
 const {
   title = siteConfig.siteName,
   description = siteConfig.description,
-  showSidebar = true,
   wideContent = false,
   narrowContent = false,
   fillViewport = false,
@@ -81,13 +78,18 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? siteConfig.siteUrl);
 
   <body
     class:list={{
-      "has-sidebar": showSidebar,
       "has-wide-content": wideContent,
       "has-narrow-content": narrowContent,
       "fills-viewport": fillViewport,
     }}
   >
-    {showSidebar && <SiteSidebar />}
+    {
+      Astro.url.pathname !== "/" && (
+        <a class="brand" href="/">
+          {siteConfig.brandName}
+        </a>
+      )
+    }
 
     <main class="site-main container">
       <slot />
@@ -97,3 +99,41 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? siteConfig.siteUrl);
     <InteractiveTiles />
   </body>
 </html>
+
+<style>
+  .brand {
+    position: absolute;
+    top: 2rem;
+    left: 2rem;
+    color: var(--foreground);
+    font: 700 0.9rem var(--font-mono);
+    letter-spacing: -0.04em;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .brand:is(:hover, :focus-visible) {
+    color: var(--accent);
+  }
+
+  @media (min-width: 85rem) {
+    .brand {
+      position: fixed;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .has-narrow-content .brand {
+      position: fixed;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .brand {
+      position: static;
+      display: block;
+      width: fit-content;
+      margin: 1rem 0 0 1.25rem;
+    }
+  }
+</style>
