@@ -30,7 +30,7 @@
 }
 
 .notion-blocks p:not(.notion-blank) + p:not(.notion-blank) {
-  margin-top: 0.85em;
+  margin-top: 1.2rem;
 }
 
 .notion-blocks .notion-blank {
@@ -58,18 +58,19 @@
 }
 
 .notion-blocks h2 {
-  margin-top: 1.08em;
-  font-size: 1.65em;
+  margin-block: 2.25rem 0.9rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
 }
 
 .notion-blocks h3 {
-  margin-top: 1.1em;
-  font-size: 1.35em;
+  margin-block: 1.75rem 0.75rem;
+  font-size: 1.2rem;
 }
 
 .notion-blocks h4 {
   margin-top: 1em;
-  font-size: 1.15em;
+  font-size: 1em;
 }
 
 .notion-blocks > h2:first-child {
@@ -79,9 +80,10 @@
 .notion-blocks blockquote {
   display: block;
   width: 100%;
-  margin: 6px 0;
-  padding: 0.2em 0.9em;
-  border-left: 3px solid currentcolor;
+  margin: 1.25rem 0;
+  padding: 0.6rem 1.1rem;
+  color: var(--muted);
+  border-left: 3px solid var(--border);
   font-size: 1em;
   white-space: pre-wrap;
   word-break: break-word;
@@ -95,36 +97,22 @@
   border-top: 1px solid var(--border);
 }
 
-.notion-blocks > ul,
-.notion-blocks > ol,
-.notion-blocks li > ul,
-.notion-blocks li > ol {
+.notion-blocks :is(ul, ol) {
   width: 100%;
-  margin-block: 0.6em;
-  padding-block: 3px;
+  padding-inline-start: 1.4rem;
 }
 
-.notion-blocks ul {
-  padding-inline-start: 1.7em;
-  list-style-type: disc;
+.notion-blocks > :is(ul, ol) {
+  margin-bottom: 1.2rem;
 }
 
-.notion-blocks ol {
-  padding-inline-start: 1.6em;
-  list-style-type: decimal;
+.notion-blocks > p:not(.notion-blank) + :is(ul, ol) {
+  margin-top: 1.2rem;
 }
 
 .notion-blocks li {
-  padding: 6px 0;
+  margin-block: 0.3rem;
   white-space: pre-wrap;
-}
-
-.notion-blocks ul li {
-  padding-left: 0.1em;
-}
-
-.notion-blocks ol li {
-  padding-left: 0.2em;
 }
 
 .notion-blocks li > .notion-blocks {
