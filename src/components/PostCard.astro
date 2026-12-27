@@ -2,154 +2,90 @@
 import type { Post } from "../data/posts";
 import { postHref } from "../lib/post-routes";
 import PostTags from "./PostTags.astro";
-
 interface Props {
   post: Post;
 }
-
 const { post } = Astro.props;
-const { title, excerpt, date, tags, featuredImage } = post;
 ---
 
-<div class="post-card-hitbox" data-interactive-tile-hitbox>
-  <a
-    class="post-card-hit-target"
-    href={postHref(post)}
-    aria-label={`阅读文章：${title}`}></a>
-
-  <article class="post-card" data-interactive-tile>
-    <span class="row-marker" aria-hidden="true">&gt;</span>
-
-    <div class="post-body">
-      <h3>{title}</h3>
-      {excerpt && <p class="excerpt">{excerpt}</p>}
-
-      <PostTags tags={tags} />
-
-      <p class="post-date">
-        <time datetime={date}>{date}</time>
-      </p>
-    </div>
-
-    {
-      featuredImage && (
-        <div class="featured-image">
-          <img src={featuredImage} alt={`文章配图：${title}`} loading="lazy" />
-        </div>
-      )
-    }
-  </article>
-</div>
-
+<article>
+  <svg
+    width="20"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linejoin="round"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    <path d="M5 2H14L20 8V22H5ZM14 2V8H20M10 12L8 14L10 16M15 12L17 14L15 16"
+    ></path>
+  </svg>
+  <h3><a href={postHref(post)}>{post.title}</a></h3>
+  <PostTags tags={post.tags} />
+  <time datetime={post.date}>{post.date}</time>
+</article>
 <style>
-  .post-card {
-    --post-card-padding: 1.25rem;
-    --post-card-image-width: 12.75rem;
-    z-index: 2;
+  article {
     display: grid;
-    grid-template-columns:
-      0.625rem minmax(0, 1fr)
-      var(--post-card-image-width);
+    position: relative;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
     gap: 1rem;
-    align-items: stretch;
-    min-height: 11rem;
-    padding: var(--post-card-padding);
-    pointer-events: none;
+    min-height: 74px;
+    border-bottom: 1px solid var(--border);
   }
-
-  .post-card-hit-target {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    outline: none;
+  svg {
+    color: #86a8cd;
   }
-
-  .row-marker {
-    display: grid;
-    height: 1.8125rem;
-    place-items: center;
-    color: var(--accent-strong);
-    font-family: var(--font-mono);
-    line-height: 1;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .post-card-hitbox[data-tile-pointer-active] .row-marker,
-  .post-card-hitbox:focus-within .row-marker {
-    opacity: 1;
-  }
-
-  .post-date {
-    margin: 1rem 0 0;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    pointer-events: none;
-    white-space: nowrap;
-  }
-
-  .post-body {
-    position: static;
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-  }
-
   h3 {
-    margin: 0;
-    color: var(--foreground);
-    font-size: 1.25rem;
-    line-height: 1.45;
-    transition: color 140ms ease;
+    margin: 0.8rem 0;
+    font-size: 1.075rem;
+    font-weight: 600;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
   }
-
-  .post-card-hitbox[data-tile-pointer-active] h3,
-  .post-card-hitbox:focus-within h3 {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  a:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  article:hover a,
+  article:hover svg {
     color: var(--accent);
   }
-
-  .featured-image {
-    position: absolute;
-    top: var(--post-card-padding);
-    right: var(--post-card-padding);
-    bottom: var(--post-card-padding);
-    display: block;
-    width: var(--post-card-image-width);
-    pointer-events: none;
+  article :global(.post-tags) {
+    margin: 0;
+    max-width: 15rem;
   }
-
-  .featured-image img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-    object-fit: cover;
-  }
-
-  .excerpt {
-    margin: 0.55rem 0 0;
+  time {
+    font: 0.86rem var(--font-mono);
     color: var(--muted);
-    font-size: 0.92rem;
-    line-height: 1.65;
+    margin-left: 1rem;
   }
-
   @media (max-width: 760px) {
-    .post-card {
-      --post-card-padding: 1rem;
-      --post-card-image-width: clamp(4.5rem, 28vw, 12.75rem);
-      grid-template-columns:
-        1ch minmax(0, 1fr)
-        var(--post-card-image-width);
-      gap: 0.8rem;
+    article {
+      grid-template-columns: auto 1fr auto;
+      gap: 0.5rem;
+      padding: 1rem 0;
     }
-
-    .post-body {
+    h3 {
+      grid-column: 2/-1;
+      margin: 0;
+      font-size: 1rem;
+    }
+    article :global(.post-tags) {
       grid-column: 2;
     }
-
-    .featured-image {
-      width: var(--post-card-image-width);
+    time {
+      margin: 0;
+      font-size: 0.78rem;
     }
   }
 </style>

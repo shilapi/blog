@@ -2,7 +2,7 @@ export const siteConfig = {
   siteUrl: "https://lapiw.icu",
   siteName: "Shilapi's blog",
   brandName: "shilapi@blog",
-  description: "Shilapi's blog, where shit posts happpen.",
+  description: "Shilapi's blog, where shit posts happen.",
   language: "zh-CN",
 } as const;
 
@@ -12,7 +12,7 @@ export interface ServiceLink {
   description?: string;
 }
 
-// Add your external tools and projects here. The homepage renders three columns.
+// Add your external tools and projects here. The homepage groups them by section.
 export const serviceLinks = [
   // {
   //   label: "~/status",

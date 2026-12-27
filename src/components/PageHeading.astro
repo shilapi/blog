@@ -34,7 +34,7 @@ const { title, backHref, inset = true } = Astro.props;
   }
 
   .page-heading {
-    margin-top: 3rem;
+    margin-top: 1.5rem;
     color: var(--accent);
     font-family: var(--font-mono);
     font-size: 0.78rem;
@@ -43,10 +43,12 @@ const { title, backHref, inset = true } = Astro.props;
 
   h1 {
     margin: 0;
-    padding-bottom: 1em;
+    padding-bottom: 0.5em;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
     color: var(--foreground);
     font: inherit;
-    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-size: clamp(1.65rem, 3vw, 2.5rem);
     font-weight: 600;
   }
 

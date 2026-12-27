@@ -1,68 +1,61 @@
 ---
 import type { ServiceLink } from "../config";
-
 interface Props {
   link: ServiceLink;
 }
-
 const { link } = Astro.props;
-const isExternal = /^https?:\/\//.test(link.href);
+const external = /^https?:\/\//.test(link.href);
 ---
 
-<div class="jump-hitbox" data-interactive-tile-hitbox>
+<div data-interactive-tile-hitbox>
   <a
-    class="jump-block"
     data-interactive-tile
     href={link.href}
-    target={isExternal ? "_blank" : undefined}
-    rel={isExternal ? "noreferrer" : undefined}
+    target={external ? "_blank" : undefined}
+    rel={external ? "noreferrer" : undefined}
   >
-    <span class="jump-path">
-      <span class="jump-prompt" aria-hidden="true">&gt;</span>
-      {link.label}
-    </span>
-    {
-      link.description && (
-        <span class="jump-description">{link.description}</span>
-      )
-    }
+    <strong>{link.label}</strong>
+    {link.description && <span class="description">{link.description}</span>}
   </a>
 </div>
-
 <style>
-  .jump-block {
-    display: flex;
-    min-height: 8.5rem;
-    box-sizing: border-box;
-    flex-direction: column;
-    padding: 1.25rem var(--home-content-inset);
+  a {
     color: var(--foreground);
-    font-family: var(--font-mono);
     text-decoration: none;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-height: 9rem;
+    padding: 1.45rem 2rem;
+    overflow-wrap: anywhere;
+    background-color: var(--tile-fill);
   }
-
-  .jump-path {
-    display: block;
-    font-size: 0.92rem;
+  a:is(:hover, :focus-visible) {
+    background-color: var(--tile-hover);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+  strong {
+    font-size: 0.95rem;
     font-weight: 600;
   }
-
-  .jump-prompt {
-    position: absolute;
-    right: calc(100% + 1ch);
-    color: var(--accent);
-    opacity: 0;
-  }
-
-  .jump-hitbox[data-tile-pointer-active] .jump-prompt,
-  .jump-hitbox:focus-within .jump-prompt {
-    opacity: 1;
-  }
-
-  .jump-description {
-    margin: 0.8rem 0 1.5rem;
-    color: var(--muted);
-    font-size: 0.76rem;
+  .description {
+    font-size: 0.8rem;
     line-height: 1.6;
+  }
+  @media (max-width: 700px) {
+    a {
+      padding: 1rem;
+      min-height: 7.75rem;
+    }
+    strong {
+      font-size: 0.85rem;
+    }
+    .description {
+      font-size: 0.72rem;
+    }
   }
 </style>

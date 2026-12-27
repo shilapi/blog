@@ -1,4 +1,5 @@
 ---
+import InteractiveTiles from "../components/InteractiveTiles.astro";
 import Layout from "../layouts/Layout.astro";
 import JumpTile from "../components/JumpTile.astro";
 import { serviceLinks, projectLinks, siteConfig } from "../config";
@@ -28,11 +29,12 @@ const configSections = [
 const sections = [localhostSection, ...configSections];
 ---
 
-<Layout showSidebar={false}>
+<Layout fillViewport>
+  <InteractiveTiles />
   <section id="about" class="hero">
     <div class="hero-content">
-      <h1>{siteConfig.brandName}</h1>
-      <p class="description">{siteConfig.description}</p>
+      <h1>{siteConfig.brandName}<i aria-hidden="true"></i></h1>
+      <p class="description"><span>//</span> {siteConfig.description}</p>
     </div>
   </section>
 
@@ -41,10 +43,13 @@ const sections = [localhostSection, ...configSections];
       sections.map((section) => (
         <section
           class="link-section"
+          id={section.title}
           aria-labelledby={`${section.title}-title`}
         >
           <div class="ascii-heading section-heading">
-            <h2 id={`${section.title}-title`}>{section.title}</h2>
+            <h2 id={`${section.title}-title`}>
+              <span>//</span> {section.title}
+            </h2>
           </div>
 
           <div class="link-grid">
@@ -61,92 +66,74 @@ const sections = [localhostSection, ...configSections];
 </Layout>
 
 <style>
-  .hero {
-    --home-content-inset: 2rem;
-    padding-block: 72px 64px;
+  .hero,
+  .link-sections {
+    font-family: var(--font-mono);
   }
-
-  .ascii-heading {
+  .hero {
+    padding: clamp(6rem, 9vw, 9rem) 0 clamp(5rem, 8vw, 8rem);
+  }
+  h1 {
+    margin: 0;
+    letter-spacing: -0.065em;
+    font-size: clamp(2.5rem, 5.1vw, 4.6rem);
+    line-height: 1.15;
+  }
+  i {
+    display: inline-block;
+    width: 0.46em;
+    height: 0.9em;
+    background: var(--accent);
+    margin-left: 0.12em;
+    vertical-align: -0.08em;
+    animation: blink 1.4s steps(1) infinite;
+  }
+  @keyframes blink {
+    78% {
+      opacity: 0;
+    }
+  }
+  .description {
+    margin: 1.1rem 0 0;
+    color: var(--muted);
+    font-size: clamp(0.82rem, 1.2vw, 1rem);
+    line-height: 1.65;
+  }
+  .link-sections {
+    display: grid;
+    gap: clamp(4rem, 5.5vw, 5.5rem);
+    padding-bottom: 5rem;
+  }
+  h2 {
     display: flex;
     align-items: center;
-    gap: 0.65ch;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    line-height: 1;
+    gap: 0.65rem;
+    font: 600 1.15rem/1.35 var(--font-mono);
+    margin: 0 0 1.1rem;
   }
-
-  .hero-content {
-    padding: 3.5rem var(--home-content-inset) 3rem;
-  }
-
-  h1 {
-    max-width: 760px;
-    margin: 1rem 0 0.9rem;
-    font-family: var(--font-mono);
-    font-size: clamp(2.5rem, 7vw, 5rem);
-    line-height: 1;
-    letter-spacing: -0.055em;
-  }
-
-  .description {
-    max-width: 600px;
-    color: var(--muted);
-    font-size: 1.08rem;
-    line-height: 1.7;
-  }
-
-  .link-sections {
-    --home-content-inset: 2rem;
-    display: grid;
-    gap: 3.5rem;
-    padding-block: 24px 80px;
-  }
-
-  .link-section {
-    min-width: 0;
-  }
-
-  .section-heading h2 {
-    margin: 0;
-    padding-left: var(--home-content-inset);
-    color: var(--foreground);
-    font: inherit;
-    font-weight: 600;
-    font-size: 1.5em;
-    padding-bottom: 1em;
-  }
-
   .link-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
   }
-
-  .empty-services {
-    grid-column: 1 / -1;
-    margin: 0;
-    padding: 2rem 1.25rem;
-    color: var(--subtle);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-  }
-
-  @media (max-width: 640px) {
-    .hero,
-    .link-sections {
-      --home-content-inset: 1rem;
-    }
-
+  @media (max-width: 700px) {
     .hero {
-      padding-block: 48px 40px;
+      padding: 8.75rem 0 4.5rem;
     }
-
-    .hero-content {
-      padding-block: 2.5rem 2rem;
+    h1 {
+      font-size: clamp(2rem, 10.3vw, 3rem);
     }
-
+    .description {
+      font-size: 0.8rem;
+    }
+    .link-grid > :global(:only-child) {
+      grid-column: 1/-1;
+    }
     .link-grid {
-      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    .link-sections {
+      gap: 5rem;
     }
   }
 </style>

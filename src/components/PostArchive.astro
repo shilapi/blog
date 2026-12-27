@@ -26,7 +26,7 @@ const { title, heading, backHref, posts, description, ogImage, emptyMessage } =
   fillViewport
 >
   <section class="post-archive">
-    <PageHeading title={heading} backHref={backHref} />
+    <PageHeading title={heading} backHref={backHref} inset={false} />
 
     <PostList posts={posts} emptyMessage={emptyMessage} />
   </section>
@@ -34,6 +34,6 @@ const { title, heading, backHref, posts, description, ogImage, emptyMessage } =
 
 <style>
   .post-archive {
-    padding-block: 56px 80px;
+    padding-block: 24px 80px;
   }
 </style>

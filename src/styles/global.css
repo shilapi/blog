@@ -23,28 +23,18 @@
 }
 
 :root {
-  /* Black-violet palette */
-  --background: #09070f;
-  --surface: #09070f;
-  --surface-raised: #09070f;
-  --surface-hover: #211a36;
-  --foreground: #f0ebff;
-  --muted: #aaa0c1;
-  --subtle: #746987;
-  --border: #302744;
-  --border-strong: #4a3a68;
-  --accent: #bb86fc;
-  --accent-strong: #d1a7ff;
-  --accent-soft: #7c3aed;
-  /* "Shilapi's blog" is 14 mono characters; reserve 1.2 times its width. */
-  --sidebar-min-content-width: 16.8ch;
-  --sidebar-padding-inline: 2.5rem;
-  --sidebar-width: max(
-    12%,
-    calc(var(--sidebar-min-content-width) + var(--sidebar-padding-inline))
-  );
-  --nav-prompt-width: 2.5ch;
-  --nav-label-width: 9ch;
+  --background: #091422;
+  --surface: #0c192b;
+  --surface-raised: #12223a;
+  --surface-hover: #172c45;
+  --foreground: #eef5ff;
+  --muted: #a1b4cf;
+  --subtle: #859bb9;
+  --border: #203249;
+  --border-strong: #405575;
+  --accent: #75e7d1;
+  --accent-strong: #a4ffea;
+  --accent-soft: #245472;
   --font-sans:
     "Pretendard", Inter, ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -58,7 +48,7 @@ html {
 }
 
 body {
-  --content-max-width: 920px;
+  --content-max-width: 1000px;
   margin: 0;
   min-height: 100vh;
   color: var(--foreground);
@@ -92,18 +82,6 @@ body.fills-viewport .site-footer {
   margin: 0 auto;
 }
 
-.has-sidebar .site-main,
-.has-sidebar .site-footer {
-  width: min(
-    calc(100vw - var(--sidebar-width) - 4rem),
-    var(--content-max-width)
-  );
-  margin-left: calc(
-    var(--sidebar-width) +
-      max(2rem, (100vw - var(--sidebar-width) - var(--content-max-width)) / 2)
-  );
-}
-
 ::selection {
   color: var(--foreground);
   background: var(--accent-soft);
@@ -111,16 +89,45 @@ body.fills-viewport .site-footer {
 
 @media (max-width: 760px) {
   .container {
-    width: min(100% - 40px, 920px);
+    width: min(100% - 40px, var(--content-max-width));
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 
-  .has-narrow-content {
-    --page-gutter: 1rem;
-  }
+body.landing {
+  --background: #100c19;
+  --foreground: #fff;
+  --muted: var(--foreground);
+  --accent-strong: var(--foreground);
+  --accent: #cfacf4;
+  --border: rgb(255 255 255 / 0.13);
+  --tile-fill: rgb(255 255 255 / 0.055);
+  --tile-hover: rgb(255 255 255 / 0.1);
+  --accent-soft: #7c3aed;
 
-  .has-sidebar .site-main,
-  .has-sidebar .site-footer {
-    width: min(100% - 2 * var(--page-gutter, 20px), var(--content-max-width));
-    margin-left: auto;
+  --content-max-width: min(48rem, 70vw);
+  position: relative;
+  isolation: isolate;
+}
+.landing main,
+.landing footer {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 700px) {
+  body.landing {
+    --content-max-width: 30rem;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing h1 i {
+    animation: none;
+  }
+}
+.landing .site-footer {
+  padding-bottom: calc(min(8.4vh, 64px) + 1rem);
 }
