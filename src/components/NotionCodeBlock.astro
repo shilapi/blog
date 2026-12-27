@@ -12,10 +12,14 @@ const lang = notionCodeLanguage(language);
 const highlighted =
   lang === "text"
     ? null
-    : await codeToTokens(text, { lang, theme: "tokyo-night" });
+    : await codeToTokens(text, {
+        lang,
+        theme: "tokyo-night",
+        colorReplacements: { "#51597d": "var(--code-comment, #51597d)" },
+      });
 ---
 
-<div class="notion-code-shell">
+<div class="notion-code-shell" data-language={language?.trim() || "plain text"}>
   <button
     class="notion-code-copy"
     type="button"

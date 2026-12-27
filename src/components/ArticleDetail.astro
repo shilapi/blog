@@ -27,7 +27,7 @@ const tocEntries = notionHeadingEntries(blocks);
   wideContent
   narrowContent
 >
-  <article class="post-detail">
+  <article class:list={["post-detail", { "blog-post": post.type === "Post" }]}>
     <PageHeading
       title={post.title}
       backHref={post.type === "Post" ? "/posts/" : "/"}
