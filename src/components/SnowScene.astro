@@ -1,82 +1,9 @@
 ---
 import Decorations from "./Decorations.astro";
 const home = Astro.url.pathname === "/";
-let seed = 91;
-const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const pick = (chars: string) => chars[Math.floor(random() * chars.length)];
-const landscape = home ? "" : ridge();
-function ridge() {
-  const cols = 220,
-    rows = 54;
-  const grid = Array.from({ length: rows }, () =>
-    Array<string>(cols).fill(" "),
-  );
-
-  const peaks = [
-    [0, 22],
-    [13, 29],
-    [26, 25],
-    [50, 39],
-    [72, 33],
-    [82, 36],
-    [111, 17],
-    [118, 21],
-    [128, 12],
-    [157, 32],
-    [180, 21],
-    [188, 24],
-    [206, 11],
-    [220, 24],
-  ];
-  for (let x = 0; x < cols; x++) {
-    const i = peaks.findIndex(([px]) => px > x);
-    const [a, b] = peaks[i - 1],
-      [c, d] = peaks[i];
-    const top = Math.round(b + ((d - b) * (x - a)) / (c - a) + random() * 1.4);
-    for (let y = 0; y < rows; y++) {
-      const depth = y - top;
-      const snow = depth < 2 + random() * 3;
-      const light = d < b;
-      if (depth < 0) grid[y][x] = random() < 0.023 ? pick("..+*") : " ";
-      else if (depth === 0) grid[y][x] = light ? "/" : "\\";
-      else if (snow) grid[y][x] = pick(light ? "%#@*=+" : "/+*=-:");
-      else grid[y][x] = pick(light ? "//:;+.-  " : " .:.    ");
-      if (y > 42 + Math.sin(x / 15) * 2 + random() * 2)
-        grid[y][x] = pick("~_..-   ");
-    }
-  }
-  for (let layer = 0; layer < 2; layer++) {
-    for (let x = 1; x < cols; x += 3 + Math.floor(random() * 6)) {
-      const base = 39 + layer * 9 + Math.floor(random() * 5);
-      const height = Math.floor(
-        (5 + random() * 9 + layer * 4) * (Math.abs(x - 106) / 100 + 0.42),
-      );
-      for (let j = 0; j < height; j++) {
-        const w = Math.floor(j * 0.37 * (1 + (j % 4) * 0.16));
-        for (let k = -w; k <= w; k++) {
-          if (x + k < 0 || x + k >= cols) continue;
-          grid[base - height + j][x + k] =
-            j === 0
-              ? "^"
-              : k === -w
-                ? "/"
-                : k === w
-                  ? "\\"
-                  : pick(layer ? "%#*+@^" : "*+:. ");
-        }
-      }
-      grid[base][x] = "|";
-    }
-  }
-  return grid.map((row) => row.join("")).join("\n");
-}
 ---
 
-<div class="scene" aria-hidden="true">
-  {!home && <pre>{landscape}</pre>}
-
-  <canvas data-snow></canvas>
-</div>
+<canvas data-snow aria-hidden="true"></canvas>
 {home && <Decorations />}
 <script>
   import { startSnow } from "../lib/snowfall";
@@ -84,71 +11,15 @@ function ridge() {
   if (snow) startSnow(snow);
 </script>
 <style>
-  .scene {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    background:
-      radial-gradient(
-        ellipse at 73% 66%,
-        #345687 0%,
-        #132942 36%,
-        transparent 68%
-      ),
-      linear-gradient(#081321, #102338 80%, var(--background));
-  }
-  .scene:after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      #08132182,
-      transparent 18%,
-      transparent 84%,
-      var(--background)
-    );
-  }
-  pre {
-    margin: 0;
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    font: max(0.76vw, 8px)/0.94 var(--font-mono);
-    letter-spacing: 0;
-    color: #93c8f3;
-    mask-image: radial-gradient(
-      ellipse 38% 26% at 31% 43%,
-      transparent 48%,
-      #000 100%
-    );
-    opacity: 0.48;
-  }
   canvas {
-    position: absolute;
+    position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
+    pointer-events: none;
+    z-index: -1;
   }
-  :global(.mast:not(.home)) pre {
-    font-size: max(0.76vw, 8px);
-    opacity: 0.32;
-    mask-image: linear-gradient(transparent 62%, black 92%);
-  }
-  @media (max-width: 760px) {
-    pre {
-      font-size: 7px;
-      opacity: 0.48;
-      mask-image: linear-gradient(transparent 22%, #000 54%);
-    }
-  }
-  :global(.home) .scene {
-    position: fixed;
-    background: none;
+  :global(.home) canvas {
     mask-image: radial-gradient(ellipse 39% 47%, #0003 36%, #000);
-  }
-  :global(.home) .scene:after {
-    display: none;
   }
 </style>

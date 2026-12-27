@@ -123,7 +123,8 @@ void main(){
 }`;
 
 export async function renderDecorations(canvas: HTMLCanvasElement) {
-  const mast = canvas.closest("header")!;
+  const home = document.body.classList.contains("landing");
+  let visible = false;
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     antialias: true,
@@ -198,20 +199,15 @@ export async function renderDecorations(canvas: HTMLCanvasElement) {
   }
   function sync() {
     clearTimeout(timer);
-    if (
-      document.hidden ||
-      mast.classList.contains("offscreen") ||
-      gl?.isContextLost()
-    )
-      return;
+    if (document.hidden || !visible || gl?.isContextLost()) return;
     if (reduced.matches) return draw();
     last = performance.now();
     tick();
   }
-  new MutationObserver(sync).observe(mast, {
-    attributes: true,
-    attributeFilter: ["class"],
-  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(canvas);
   reduced.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
   canvas.addEventListener("webglcontextlost", (e) => {
@@ -232,12 +228,28 @@ export async function renderDecorations(canvas: HTMLCanvasElement) {
     canvas.width = Math.round(w * density);
     canvas.height = Math.round(h * density);
     gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uniforms.viewport, w, h);
+    if (!home) {
+      // Archive header uses only the shark. Collapse the other models.
+      gl.uniform3fv(uniforms.placement, [
+        0,
+        0,
+        0,
+        w * 0.5,
+        h * 0.48,
+        w * 0.21,
+        0,
+        0,
+        0,
+      ]);
+      sync();
+      return;
+    }
     const main = document.querySelector("main")!.getBoundingClientRect();
     const section = (id: string) =>
       document.getElementById(id)!.getBoundingClientRect().top - top;
     const mobile = w <= 700;
     const gutter = main.left / 2;
-    gl.uniform2f(uniforms.viewport, w, h);
     gl.uniform3fv(
       uniforms.placement,
       mobile

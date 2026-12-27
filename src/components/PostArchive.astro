@@ -2,6 +2,8 @@
 import type { Post } from "../data/posts";
 import Layout from "../layouts/Layout.astro";
 import PageHeading from "./PageHeading.astro";
+import InteractiveTiles from "./InteractiveTiles.astro";
+import Decorations from "./Decorations.astro";
 import PostList from "./PostList.astro";
 
 interface Props {
@@ -26,7 +28,11 @@ const { title, heading, backHref, posts, description, ogImage, emptyMessage } =
   fillViewport
 >
   <section class="post-archive">
-    <PageHeading title={heading} backHref={backHref} inset={false} />
+    <InteractiveTiles />
+    <div class="archive-heading">
+      <PageHeading title={heading} backHref={backHref} archive />
+      <div class="shark"><Decorations /></div>
+    </div>
 
     <PostList posts={posts} emptyMessage={emptyMessage} />
   </section>
@@ -34,6 +40,17 @@ const { title, heading, backHref, posts, description, ogImage, emptyMessage } =
 
 <style>
   .post-archive {
-    padding-block: 24px 80px;
+    padding-bottom: 5rem;
+  }
+  .archive-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(6rem, 20vw, 11rem);
+    align-items: end;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+  .shark {
+    position: relative;
+    aspect-ratio: 1.85;
   }
 </style>

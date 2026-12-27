@@ -26,8 +26,11 @@ function glyphTile(context: CanvasRenderingContext2D, tone?: string) {
 }
 
 export function startSnow(canvas: HTMLCanvasElement) {
-  const mast = canvas.closest("header")!;
-  const home = mast.classList.contains("home");
+  const home = document.body.classList.contains("landing");
+  const main = document.querySelector("main")!;
+  let left = 0,
+    right = 0,
+    span = 0;
   const ctx = canvas.getContext("2d", { alpha: true })!;
   const colors = [glyphTile(ctx, gold), glyphTile(ctx, ice)];
   const bank = glyphTile(ctx);
@@ -40,9 +43,11 @@ export function startSnow(canvas: HTMLCanvasElement) {
   let elapsed = 0;
   function spawn(tone: number, scattered = false) {
     const r = 4 + Math.random() ** 1.4 * (width < 700 ? 1.5 : 3);
+    // Sample only the two visible gutters on reading and archive pages.
+    const offset = Math.random() * span;
     return {
       tone,
-      x: Math.random() * width,
+      x: home || offset < left ? offset : right + offset - left,
       y: scattered ? Math.random() * height : -r * 1.5,
       phase: Math.random() * Math.PI * 2,
       r,
@@ -83,6 +88,9 @@ export function startSnow(canvas: HTMLCanvasElement) {
         if (landed) settle(x, r);
         Object.assign(flake, spawn(flake.tone));
       }
+      // Fade toward the column. Only the rim of a flake can cross its edge.
+      const distance = Math.max(left - flake.x, flake.x - right);
+      if (!home && distance <= 0) continue;
       // A circle only reveals ink from the fixed grid, with no solid underlay.
       ctx.beginPath();
       ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
@@ -90,6 +98,7 @@ export function startSnow(canvas: HTMLCanvasElement) {
         flake.tone === 1
           ? Math.min(1, flake.brightness + 0.1)
           : flake.brightness;
+      if (!home) ctx.globalAlpha *= Math.min(1, distance / 26);
       ctx.fillStyle = colors[flake.tone];
       ctx.fill();
     }
@@ -113,16 +122,27 @@ export function startSnow(canvas: HTMLCanvasElement) {
   }
   function sync() {
     clearTimeout(timer);
-    if (!cols || document.hidden || mast.classList.contains("offscreen"))
-      return;
+    if (!cols || document.hidden) return;
     if (reduced.matches) return draw(0);
     previous = performance.now();
     tick();
   }
-  new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
+    const bounds = main.getBoundingClientRect();
+    if (
+      cols &&
+      w === width &&
+      h === height &&
+      bounds.left === left &&
+      bounds.right === right
+    )
+      return;
+    left = bounds.left;
+    right = bounds.right;
+    span = home ? w : left + w - right;
     const oldDepth = depth;
     const oldLimit = limit;
     width = w;
@@ -158,14 +178,15 @@ export function startSnow(canvas: HTMLCanvasElement) {
             : 0.24)
       );
     });
-    const pairs = Math.min(130, Math.ceil((w * h) / 16600));
+    const pairs = Math.min(
+      130,
+      Math.max(home ? 0 : 12, Math.ceil((span * h) / 16600)),
+    );
     flakes = Array.from({ length: pairs * 2 }, (_, i) => spawn(i % 2, true));
     sync();
-  }).observe(canvas);
-  new MutationObserver(sync).observe(mast, {
-    attributes: true,
-    attributeFilter: ["class"],
   });
+  observer.observe(canvas);
+  if (!home) observer.observe(main);
   reduced.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
 }

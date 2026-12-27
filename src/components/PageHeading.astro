@@ -1,60 +1,37 @@
 ---
 import BackLink from "./BackLink.astro";
-
 interface Props {
   title: string;
   backHref: string;
-  inset?: boolean;
+  archive?: boolean;
 }
-
-const { title, backHref, inset = true } = Astro.props;
+const { title, backHref, archive } = Astro.props;
 ---
 
-<div
-  class="page-heading-region"
-  style={!inset ? "--page-title-inset: 0" : undefined}
->
-  <div class="page-back">
-    <BackLink href={backHref} />
-  </div>
-
-  <header class="page-heading">
-    <h1>{title}</h1>
-  </header>
-</div>
-
+<header class:list={["page-heading", { archive }]}>
+  <BackLink href={backHref} />
+  <h1>{archive && <span aria-hidden="true">// </span>}{title}</h1>
+</header>
 <style>
-  .page-heading-region {
-    --page-title-inset: calc(1.25rem + 0.625rem + 1rem);
-  }
-
-  .page-back,
   .page-heading {
-    margin-left: var(--page-title-inset);
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  .page-heading {
-    margin-top: 1.5rem;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    line-height: 1;
-  }
-
   h1 {
     margin: 0;
-    padding-bottom: 0.5em;
-    line-height: 1.35;
+    font-size: clamp(1.8rem, 4vw, 2.625rem);
+    line-height: 1.3;
+    letter-spacing: -0.025em;
     overflow-wrap: anywhere;
-    color: var(--foreground);
-    font: inherit;
-    font-size: clamp(1.65rem, 3vw, 2.5rem);
-    font-weight: 600;
+    text-wrap: balance;
   }
-
-  @media (max-width: 760px) {
-    .page-heading-region {
-      --page-title-inset: calc(1rem + 0.625rem + 0.8rem);
-    }
+  .archive h1 {
+    font-family: var(--font-mono);
+    letter-spacing: -0.055em;
+  }
+  span {
+    color: var(--accent);
   }
 </style>

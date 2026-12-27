@@ -25,14 +25,14 @@ const { posts, emptyMessage = "暂无可公开显示的文章。" } = Astro.prop
 <style>
   .post-grid {
     display: grid;
+    gap: 1rem;
   }
 
   .empty-state {
     margin: 0;
     padding: 2rem 1.25rem;
     color: var(--muted);
-    border-inline: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    background: var(--tile-fill);
     font-family: var(--font-mono);
   }
 </style>

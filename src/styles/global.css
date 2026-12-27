@@ -23,18 +23,19 @@
 }
 
 :root {
-  --background: #091422;
-  --surface: #0c192b;
-  --surface-raised: #12223a;
-  --surface-hover: #172c45;
-  --foreground: #eef5ff;
-  --muted: #a1b4cf;
-  --subtle: #859bb9;
-  --border: #203249;
-  --border-strong: #405575;
-  --accent: #75e7d1;
-  --accent-strong: #a4ffea;
-  --accent-soft: #245472;
+  --background: #100c19;
+  --foreground: #fff;
+  --muted: var(--foreground);
+  --accent-strong: var(--foreground);
+  --accent: #cfacf4;
+  --border: rgb(255 255 255 / 0.13);
+  --tile-fill: rgb(255 255 255 / 0.055);
+  --tile-hover: rgb(255 255 255 / 0.1);
+  --accent-soft: #7c3aed;
+
+  --surface-hover: var(--tile-hover);
+  --border-strong: var(--accent);
+  --subtle: var(--foreground);
   --font-sans:
     "Pretendard", Inter, ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -49,6 +50,8 @@ html {
 
 body {
   --content-max-width: 1000px;
+  position: relative;
+  isolation: isolate;
   margin: 0;
   min-height: 100vh;
   color: var(--foreground);
@@ -57,7 +60,7 @@ body {
 }
 
 body.has-wide-content {
-  --content-max-width: 1040px;
+  --content-max-width: 48rem;
 }
 
 body.has-narrow-content {
@@ -99,19 +102,7 @@ body.fills-viewport .site-footer {
 }
 
 body.landing {
-  --background: #100c19;
-  --foreground: #fff;
-  --muted: var(--foreground);
-  --accent-strong: var(--foreground);
-  --accent: #cfacf4;
-  --border: rgb(255 255 255 / 0.13);
-  --tile-fill: rgb(255 255 255 / 0.055);
-  --tile-hover: rgb(255 255 255 / 0.1);
-  --accent-soft: #7c3aed;
-
   --content-max-width: min(48rem, 70vw);
-  position: relative;
-  isolation: isolate;
 }
 .landing main,
 .landing footer {
@@ -130,4 +121,11 @@ body.landing {
 }
 .landing .site-footer {
   padding-bottom: calc(min(8.4vh, 64px) + 1rem);
+}
+
+@media (min-width: 761px) and (max-width: 1040px) {
+  body:has([data-article-toc]) .container {
+    width: min(44rem, 100% - 12rem);
+    margin-left: max(2rem, 100% - 54rem);
+  }
 }
