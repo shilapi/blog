@@ -1,3 +1,5 @@
+import { setAnimation } from "./animation";
+
 const vertex = `#version 300 es
 layout(location=0) in vec3 xyz;
 layout(location=1) in vec4 material;
@@ -5,6 +7,7 @@ uniform float time;
 uniform vec2 tilt;
 uniform vec2 viewport;
 uniform vec3 placement[3];
+uniform int visibleMask;
 out vec3 color;
 out vec3 position;
 out vec3 local;
@@ -16,6 +19,10 @@ void main(){
   color=material.rgb/255.;
   part=int(material.a);
   int id=part==4?1:part-1;
+  if((visibleMask & (1<<id))==0){
+    gl_Position=vec4(2.,2.,2.,1.);
+    return;
+  }
   vec3 anchor=placement[id];
   float phase=time*.69+float(id)*2.;
   float yaw=.42+tilt.x*.24+.08*sin(phase);
@@ -37,13 +44,12 @@ void main(){
     p-=vec3(-1.46,-.24,.46);
     roll+=.13;
   }
-  mat3 pose=mat3(1.);
-  for(int i=0;i<3;i++){
-    pose[i].xz=rotate(-yaw)*pose[i].xz;
-    pose[i].yz=rotate(pitch)*pose[i].yz;
-    pose[i].xy=rotate(roll)*pose[i].xy;
+  p.xz=rotate(-yaw)*p.xz;
+  if(id!=1){
+    p.yz=rotate(pitch)*p.yz;
+    p.xy=rotate(roll)*p.xy;
   }
-  position=pose*p;
+  position=p;
   vec2 drift=id==1?vec2(0.):vec2(.06*cos(phase),.1*sin(phase));
   vec2 screen=anchor.xy+(position.xy+drift)*anchor.z;
   gl_Position=vec4(screen*2./viewport-1.,-position.z*.22,1.);
@@ -120,9 +126,21 @@ void main(){
   pixel=vec4(lit,1.);
 }`;
 
-export async function renderDecorations(canvas: HTMLCanvasElement) {
+export async function renderDecorations(layer: HTMLElement) {
   const home = document.body.classList.contains("landing");
-  let visible = false;
+  // Render the three models side by side in one small WebGL buffer. Only
+  // their cropped regions are composited at the scattered page positions.
+  const canvas = document.createElement("canvas");
+  const views = Array.from({ length: home ? 3 : 0 }, () => {
+    const view = document.createElement("canvas");
+    view.style.position = "absolute";
+    layer.append(view);
+    return { ctx: view.getContext("2d")!, offset: 0 };
+  });
+  if (!home) {
+    canvas.style.cssText = "display:block;width:100%;height:100%";
+    layer.append(canvas);
+  }
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     antialias: true,
@@ -131,7 +149,13 @@ export async function renderDecorations(canvas: HTMLCanvasElement) {
   if (!gl) return;
   const response = await fetch("/winter.bin");
   if (!response.ok) throw Error("Unable to load winter model");
-  const bytes = await response.arrayBuffer();
+  // The shark (body 2, fins 4) is the final contiguous mesh in winter.bin.
+  const model = new Uint8Array(await response.arrayBuffer());
+  let start = 0;
+  if (!home) {
+    while (start < model.length && model[start + 9] !== 2) start += 10;
+  }
+  const bytes = model.subarray(start);
   function upload() {
     if (!gl) return;
     const program = gl.createProgram()!;
@@ -157,6 +181,7 @@ export async function renderDecorations(canvas: HTMLCanvasElement) {
     gl.enableVertexAttribArray(1);
     gl.enable(gl.DEPTH_TEST);
     return {
+      visibleMask: gl.getUniformLocation(program, "visibleMask"),
       viewport: gl.getUniformLocation(program, "viewport"),
       placement: gl.getUniformLocation(program, "placement[0]"),
       time: gl.getUniformLocation(program, "time"),
@@ -168,46 +193,66 @@ export async function renderDecorations(canvas: HTMLCanvasElement) {
     y = 0,
     targetX = 0,
     targetY = 0,
-    elapsed = 0,
-    last = 0,
-    timer = 0;
-  document.body.addEventListener("pointermove", (e) => {
-    targetX = (e.clientX / window.innerWidth) * 2 - 1;
-    targetY = (e.clientY / window.innerHeight) * 2 - 1;
-  });
-  document.body.addEventListener("pointerleave", () => {
-    targetX = targetY = 0;
-  });
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  function draw() {
+    elapsed = 0;
+  if (home) {
+    document.body.addEventListener("pointermove", (e) => {
+      targetX = (e.clientX / window.innerWidth) * 2 - 1;
+      targetY = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+    document.body.addEventListener("pointerleave", () => {
+      targetX = targetY = 0;
+    });
+  }
+  const visible = new Set<Element>();
+  function draw(dt: number) {
+    elapsed += dt;
+    x += (targetX - x) * 0.16;
+    y += (targetY - y) * 0.16;
     if (!gl) return;
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(uniforms.time, elapsed);
     gl.uniform2f(uniforms.tilt, x, y);
     gl.drawArrays(gl.TRIANGLES, 0, bytes.byteLength / 10);
-  }
-  function tick() {
-    const now = performance.now();
-    elapsed += Math.min(100, now - last) * 0.001;
-    last = now;
-    x += (targetX - x) * 0.14;
-    y += (targetY - y) * 0.14;
-    draw();
-    timer = window.setTimeout(tick, 1000 / 24);
+    for (const { ctx, offset } of views) {
+      const view = ctx.canvas;
+      if (!visible.has(view)) continue;
+      ctx.globalCompositeOperation = "copy";
+      ctx.drawImage(
+        canvas,
+        offset,
+        0,
+        view.width,
+        view.height,
+        0,
+        0,
+        view.width,
+        view.height,
+      );
+    }
   }
   function sync() {
-    clearTimeout(timer);
-    if (document.hidden || !visible || gl?.isContextLost()) return;
-    if (reduced.matches) return draw();
-    last = performance.now();
-    tick();
+    const enabled = visible.size > 0 && gl && !gl.isContextLost();
+    if (enabled) {
+      const mask = home
+        ? views.reduce(
+            (bits, { ctx }, i) =>
+              visible.has(ctx.canvas) ? bits | (1 << i) : bits,
+            0,
+          )
+        : 1 << 1;
+      gl.uniform1i(uniforms.visibleMask, mask);
+    }
+    setAnimation(draw, Boolean(enabled));
   }
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
     sync();
-  }).observe(canvas);
-  reduced.addEventListener("change", sync);
-  document.addEventListener("visibilitychange", sync);
+  });
+  if (home) views.forEach(({ ctx }) => observer.observe(ctx.canvas));
+  else observer.observe(canvas);
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     sync();
@@ -216,19 +261,14 @@ export async function renderDecorations(canvas: HTMLCanvasElement) {
   // Keep the anchors in CSS pixels so they follow the actual link groups.
   function layout() {
     if (!gl || gl.isContextLost()) return;
-    const { width: w, height: h, top } = canvas.getBoundingClientRect();
+    const { width: w, height: h, top } = layer.getBoundingClientRect();
     if (!w || !h) return;
-    const density = Math.min(
-      devicePixelRatio,
-      1.5,
-      Math.sqrt(1500000 / (w * h)),
-    );
-    canvas.width = Math.round(w * density);
-    canvas.height = Math.round(h * density);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uniforms.viewport, w, h);
+    const density = Math.min(devicePixelRatio, 1.5);
     if (!home) {
-      // Archive header uses only the shark. Collapse the other models.
+      canvas.width = Math.round(w * density);
+      canvas.height = Math.round(h * density);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uniforms.viewport, w, h);
       gl.uniform3fv(uniforms.placement, [
         0,
         0,
@@ -248,35 +288,63 @@ export async function renderDecorations(canvas: HTMLCanvasElement) {
       document.getElementById(id)!.getBoundingClientRect().top - top;
     const mobile = w <= 700;
     const gutter = main.left / 2;
-    gl.uniform3fv(
-      uniforms.placement,
-      mobile
-        ? [
-            main.right - 53,
-            h - section("services") - 5,
-            40,
-            w * 0.49,
-            h - 71,
-            30,
-            main.right - 48,
-            h - section("projects") + 6,
-            26,
-          ]
-        : [
+    const anchors = mobile
+      ? [
+          [main.right - 53, section("services") + 5, 40],
+          [w * 0.49, 71, 30],
+          [main.right - 48, section("projects") - 6, 26],
+        ]
+      : [
+          [
             main.right + Math.min(124, gutter),
-            h - section("services") + 22,
+            section("services") - 22,
             Math.min(78, gutter * 0.6),
+          ],
+          [
             main.right - Math.min(25, w * 0.02),
-            h - section("localhost") * 0.53,
+            section("localhost") * 0.53,
             Math.min(59, w * 0.043),
+          ],
+          [
             main.left - Math.min(140, gutter),
-            h - section("projects") + 48,
+            section("projects") - 48,
             Math.min(68, gutter * 0.57),
           ],
-    );
+        ];
+    // Tight bounds include the full rotation and drift of each mesh.
+    const bounds = [
+      [2.8, 2.2],
+      [4, 2.35],
+      [3.65, 4],
+    ];
+    let pixels = 0,
+      rows = 0;
+    const placements = anchors.flatMap(([cx, cy, scale], i) => {
+      const slot = views[i];
+      slot.offset = pixels;
+      const view = slot.ctx.canvas;
+      view.width = Math.ceil(scale * bounds[i][0] * density);
+      view.height = Math.ceil(scale * bounds[i][1] * density);
+      const vw = view.width / density,
+        vh = view.height / density;
+      view.style.width = vw + "px";
+      view.style.height = vh + "px";
+      view.style.left = cx - vw / 2 + "px";
+      view.style.top = cy - vh / 2 + "px";
+      pixels += view.width;
+      rows = Math.max(rows, view.height);
+      return [slot.offset / density + vw / 2, vh / 2, scale];
+    });
+    canvas.width = pixels;
+    canvas.height = rows;
+    gl.viewport(0, 0, pixels, rows);
+    gl.uniform2f(uniforms.viewport, pixels / density, rows / density);
+    for (let i = 1; i < placements.length; i += 3)
+      placements[i] = rows / density - placements[i];
+    gl.uniform3fv(uniforms.placement, placements);
     sync();
   }
-  new ResizeObserver(layout).observe(canvas);
+  new ResizeObserver(layout).observe(layer);
   canvas.addEventListener("webglcontextrestored", () => {
     uniforms = upload()!;
     layout();

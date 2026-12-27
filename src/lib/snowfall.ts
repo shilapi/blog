@@ -1,3 +1,5 @@
+import { setAnimation } from "./animation";
+
 // All motion takes place in the opacity mask. The underlying type never moves.
 const cellWidth = 4;
 const cellHeight = 6;
@@ -5,8 +7,8 @@ const gold = "#ffdaa1",
   ice = "#f8fcff";
 function glyphTile(context: CanvasRenderingContext2D, tone?: string) {
   const tile = document.createElement("canvas");
-  tile.width = cellWidth * 80 * 2;
-  tile.height = cellHeight * 48 * 2;
+  tile.width = cellWidth * 40 * 2;
+  tile.height = cellHeight * 24 * 2;
   const ctx = tile.getContext("2d")!;
   ctx.scale(2, 2);
   ctx.font = "bold 6px monospace";
@@ -25,13 +27,16 @@ function glyphTile(context: CanvasRenderingContext2D, tone?: string) {
   return pattern;
 }
 
-export function startSnow(canvas: HTMLCanvasElement) {
+export function startSnow(layer: HTMLElement) {
   const home = document.body.classList.contains("landing");
   const main = document.querySelector("main")!;
   let left = 0,
     right = 0,
     span = 0;
-  const ctx = canvas.getContext("2d", { alpha: true })!;
+  const contexts = Array.from(layer.querySelectorAll("canvas"), (canvas) =>
+    canvas.getContext("2d")!,
+  );
+  const ctx = contexts[0];
   const colors = [glyphTile(ctx, gold), glyphTile(ctx, ice)];
   const bank = glyphTile(ctx);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,6 +46,7 @@ export function startSnow(canvas: HTMLCanvasElement) {
     depth = new Float32Array(),
     limit = new Float32Array();
   let elapsed = 0;
+  let bankPath: Path2D | undefined;
   function spawn(tone: number, scattered = false) {
     const r = 4 + Math.random() ** 1.4 * (width < 700 ? 1.5 : 3);
     // Sample only the two visible gutters on reading and archive pages.
@@ -65,6 +71,8 @@ export function startSnow(canvas: HTMLCanvasElement) {
       i < Math.min(cols, (x + spread) / cellWidth);
       i++
     ) {
+      if (depth[i] >= limit[i]) continue;
+      bankPath = undefined;
       const distance = (i * cellWidth - x) / spread;
       depth[i] = Math.min(
         limit[i],
@@ -72,14 +80,19 @@ export function startSnow(canvas: HTMLCanvasElement) {
       );
     }
   }
+  // Batch the circular masks by color and opacity instead of filling each flake.
+  const levels = 8;
+  const batches = Array.from(
+    { length: levels * 2 * contexts.length },
+    () => [] as typeof flakes,
+  );
   function draw(dt: number) {
     elapsed += dt;
-    ctx.clearRect(0, 0, width, height);
+    for (const context of contexts) context.clearRect(0, 0, width, height);
+    const wind = 2 * Math.sin(elapsed * 0.35);
     for (const flake of flakes) {
       const { phase, r } = flake;
-      flake.x +=
-        dt *
-        (5 * Math.sin(elapsed * 0.61 + phase) + 2 * Math.sin(elapsed * 0.35));
+      flake.x += dt * (5 * Math.sin(elapsed * 0.61 + phase) + wind);
       flake.y += dt * flake.speed;
       const { x, y } = flake;
       const col = Math.min(cols - 1, Math.max(0, Math.floor(x / cellWidth)));
@@ -91,44 +104,45 @@ export function startSnow(canvas: HTMLCanvasElement) {
       // Fade toward the column. Only the rim of a flake can cross its edge.
       const distance = Math.max(left - flake.x, flake.x - right);
       if (!home && distance <= 0) continue;
-      // A circle only reveals ink from the fixed grid, with no solid underlay.
-      ctx.beginPath();
-      ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
-      ctx.globalAlpha =
-        flake.tone === 1
-          ? Math.min(1, flake.brightness + 0.1)
-          : flake.brightness;
-      if (!home) ctx.globalAlpha *= Math.min(1, distance / 26);
-      ctx.fillStyle = colors[flake.tone];
-      ctx.fill();
+      const alpha =
+        (flake.brightness + flake.tone * 0.1) *
+        (home ? 1 : Math.min(1, distance / 26));
+      const level = Math.min(levels, Math.round(alpha * levels));
+      const side = !home && flake.x >= right ? 1 : 0;
+      if (level)
+        batches[(side * 2 + flake.tone) * levels + level - 1].push(flake);
     }
-    ctx.beginPath();
-    ctx.moveTo(0, height);
-    for (let i = 0; i < cols; i++) ctx.lineTo(i * cellWidth, height - depth[i]);
-    ctx.lineTo(width, height);
-    ctx.closePath();
-    ctx.globalAlpha = 0.47;
-    ctx.fillStyle = bank;
-    ctx.fill();
-  }
-  let previous = 0,
-    timer = 0;
-  function tick() {
-    const now = performance.now();
-    draw(Math.min(0.12, (now - previous) / 1000));
-    previous = now;
-    timer = window.setTimeout(tick, 1000 / 20);
-  }
-  function sync() {
-    clearTimeout(timer);
-    if (!cols || document.hidden) return;
-    if (reduced.matches) return draw(0);
-    previous = performance.now();
-    tick();
+    for (let i = 0; i < batches.length; i++) {
+      const batch = batches[i];
+      if (!batch.length) continue;
+      const ctx = contexts[Math.floor(i / (levels * 2))];
+      ctx.beginPath();
+      for (const { x, y, r } of batch) {
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
+      ctx.globalAlpha = ((i % levels) + 1) / levels;
+      ctx.fillStyle = colors[Math.floor(i / levels) % 2];
+      ctx.fill();
+      batch.length = 0;
+    }
+    if (!bankPath) {
+      bankPath = new Path2D();
+      bankPath.moveTo(0, height);
+      for (let i = 0; i < cols; i++)
+        bankPath.lineTo(i * cellWidth, height - depth[i]);
+      bankPath.lineTo(width, height);
+      bankPath.closePath();
+    }
+    for (const context of contexts) {
+      context.globalAlpha = 0.47;
+      context.fillStyle = bank;
+      context.fill(bankPath);
+    }
   }
   const observer = new ResizeObserver(() => {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
+    const w = layer.clientWidth,
+      h = layer.clientHeight;
     if (!w || !h) return;
     const bounds = main.getBoundingClientRect();
     if (
@@ -147,14 +161,23 @@ export function startSnow(canvas: HTMLCanvasElement) {
     width = w;
     height = h;
     cols = Math.ceil(w / cellWidth) + 1;
+    // Keep the glyph grid in viewport coordinates without allocating a
+    // transparent full-screen buffer underneath the reading column.
     const density = Math.min(
-      1.5,
+      1.25,
       devicePixelRatio,
-      Math.sqrt(1800000 / (w * h)),
+      Math.sqrt(1300000 / (span * h)),
     );
-    canvas.width = Math.round(w * density);
-    canvas.height = Math.round(h * density);
-    ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+    contexts.forEach((context, i) => {
+      const canvas = context.canvas;
+      const strip = home ? w : Math.ceil((i === 0 ? left : w - right) + 8);
+      canvas.style.width = strip + "px";
+      canvas.width = Math.round(strip * density);
+      canvas.height = Math.round(h * density);
+      context.setTransform(canvas.width / strip, 0, 0, canvas.height / h, 0, 0);
+      if (i === 1) context.translate(strip - w, 0);
+    });
+    bankPath = undefined;
     const cap = Math.min(64, h * 0.084);
     // Taper the bank to zero before the reading column, even in narrow gutters.
     const taper = Math.min(64, span / 3);
@@ -189,10 +212,8 @@ export function startSnow(canvas: HTMLCanvasElement) {
       Math.max(home ? 0 : 12, Math.ceil((span * h) / 16600)),
     );
     flakes = Array.from({ length: pairs * 2 }, (_, i) => spawn(i % 2, true));
-    sync();
+    setAnimation(draw, true);
   });
-  observer.observe(canvas);
+  observer.observe(layer);
   if (!home) observer.observe(main);
-  reduced.addEventListener("change", sync);
-  document.addEventListener("visibilitychange", sync);
 }
