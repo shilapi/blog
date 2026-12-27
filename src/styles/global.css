@@ -94,14 +94,25 @@ body.fills-viewport .site-footer {
 
 .has-sidebar .site-main,
 .has-sidebar .site-footer {
+  --free-width: calc(100vw - var(--sidebar-width) - var(--content-max-width));
   width: min(
-    calc(100vw - var(--sidebar-width) - 4rem),
+    calc(100vw - var(--sidebar-width) - 2rem - var(--right-gutter, 2rem)),
     var(--content-max-width)
   );
   margin-left: calc(
     var(--sidebar-width) +
-      max(2rem, (100vw - var(--sidebar-width) - var(--content-max-width)) / 2)
+      clamp(
+        2rem,
+        var(--free-width) / 2,
+        var(--free-width) - var(--right-gutter, 2rem)
+      )
   );
+}
+
+@media (width > 760px) {
+  .has-sidebar:has([data-article-toc]) {
+    --right-gutter: clamp(9rem, 16vw, 12rem);
+  }
 }
 
 ::selection {

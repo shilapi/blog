@@ -57,35 +57,11 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
         return document.getElementById(id);
       });
       let progressFrame = 0;
-      let layoutFrame = 0;
-
-      const measure = () => {
-        cancelAnimationFrame(layoutFrame);
-        layoutFrame = requestAnimationFrame(() => {
-          const labels = entries.map((entry) =>
-            entry.querySelector<HTMLElement>(".toc-label"),
-          );
-          const widest = Math.ceil(
-            Math.max(
-              ...labels.map((label) =>
-                label
-                  ? label.scrollWidth +
-                    Number.parseFloat(getComputedStyle(label).marginLeft || "0")
-                  : 0,
-              ),
-            ),
-          );
-          const articleRight = article.getBoundingClientRect().right;
-          const gap = 32;
-          const viewportPadding = 24;
-          const tocLeft = Math.ceil(articleRight + gap);
-          const tocRight = tocLeft + widest;
-          const fitsViewport = tocRight <= window.innerWidth - viewportPadding;
-
-          toc.style.setProperty("--toc-width", `${widest}px`);
-          toc.style.left = `${tocLeft}px`;
-          toc.toggleAttribute("data-ready", widest > 0 && fitsViewport);
-        });
+      const positionToc = () => {
+        toc.style.setProperty(
+          "--article-right",
+          `${article.getBoundingClientRect().right}px`,
+        );
       };
 
       const updateProgress = () => {
@@ -113,6 +89,7 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
           const heading = headings[index];
           if (!heading) return;
           event.preventDefault();
+          if (event.detail > 0) entry.blur();
           heading.scrollIntoView({
             behavior: reducedMotion.matches ? "auto" : "smooth",
             block: "start",
@@ -121,10 +98,10 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
         });
       });
 
-      measure();
+      positionToc();
       updateProgress();
-      document.fonts.ready.then(measure);
-      window.addEventListener("resize", measure, { passive: true });
+      document.fonts.ready.then(positionToc);
+      window.addEventListener("resize", positionToc, { passive: true });
       window.addEventListener("resize", updateProgress, { passive: true });
       window.addEventListener("scroll", updateProgress, { passive: true });
     });
@@ -132,13 +109,16 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
 
 <style>
   .article-toc {
-    --toc-width: 0px;
+    --start: calc(var(--article-right) + 1.5rem);
+    left: var(--start);
+    box-sizing: border-box;
     position: fixed;
     z-index: 5;
     top: 50%;
     display: block;
     overflow-y: auto;
-    width: var(--toc-width);
+    overflow-x: hidden;
+    width: 2rem;
     max-height: calc(100vh - 4rem);
     padding-block: 0.5rem;
     font-family: var(--font-mono);
@@ -146,15 +126,17 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
     line-height: 1.35;
     scrollbar-width: none;
     transform: translateY(-50%);
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
   }
 
-  .article-toc[data-ready] {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
+  .article-toc:is(:hover, :has(a:focus-visible)) {
+    width: max-content;
+    max-width: calc(100% - var(--start) - 1rem);
+  }
+
+  @media (max-width: 760px) {
+    .article-toc {
+      display: none;
+    }
   }
 
   .article-toc::-webkit-scrollbar {
@@ -174,7 +156,7 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
     display: block;
     width: 100%;
     min-height: 1.35rem;
-    color: var(--border);
+    color: var(--muted);
     outline: none;
     text-decoration: none;
     transition: color 120ms ease;
@@ -190,7 +172,7 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
 
   .toc-dot {
     position: absolute;
-    top: 40%;
+    top: 0.5rem;
     left: 0;
     width: 0.34rem;
     height: 0.34rem;
@@ -204,22 +186,23 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
   .toc-label {
     display: block;
     overflow: hidden;
-    width: max-content;
-    max-width: none;
+    white-space: nowrap;
     margin-left: var(--label-indent);
     opacity: 0;
     clip-path: inset(0 100% 0 0);
-    white-space: nowrap;
+    padding-bottom: 0.35rem;
     transition:
       clip-path 300ms steps(var(--toc-steps), end),
       opacity 80ms linear;
   }
 
-  .article-toc:is(:hover, :focus-within) .toc-dot {
+  .article-toc:is(:hover, :has(a:focus-visible)) .toc-dot {
     opacity: 0;
   }
 
-  .article-toc:is(:hover, :focus-within) .toc-label {
+  .article-toc:is(:hover, :has(a:focus-visible)) .toc-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
     opacity: 1;
     clip-path: inset(0 0 0 0);
   }
