@@ -337,6 +337,38 @@
   margin-left: 1.1em;
 }
 
+.blog-post {
+  .notion-blocks {
+    color: color-mix(in srgb, var(--foreground) 88%, var(--muted));
+  }
+
+  .notion-blocks :is(h2, h3, h4, .notion-bold) {
+    color: var(--foreground);
+  }
+
+  .notion-blocks blockquote {
+    border-color: var(--accent);
+    color: color-mix(in srgb, var(--muted) 60%, var(--foreground));
+  }
+
+  .notion-blocks :is(.notion-image, .notion-callout, .notion-code-shell) {
+    margin-block: 1.25rem;
+  }
+
+  .notion-blocks :is(.notion-image img, .notion-callout, .notion-video) {
+    border-radius: 0.75rem;
+  }
+
+  .notion-blocks figcaption {
+    padding: 0.625rem 0 0;
+    text-align: center;
+  }
+
+  .notion-blocks > :is(ol, ul) + .notion-code-shell {
+    margin-top: 0;
+  }
+}
+
 @media (max-width: 640px) {
   .notion-blocks .notion-columns {
     flex-direction: column;

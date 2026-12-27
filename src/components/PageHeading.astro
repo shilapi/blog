@@ -55,4 +55,17 @@ const { title, backHref, inset = true } = Astro.props;
       --page-title-inset: calc(1rem + 0.625rem + 0.8rem);
     }
   }
+
+  :global(.blog-post) .page-heading {
+    margin-top: 2rem;
+  }
+
+  :global(.blog-post) h1 {
+    padding-bottom: 0;
+    font-size: clamp(1.8rem, 4vw, 2.625rem);
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
 </style>

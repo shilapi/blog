@@ -24,7 +24,6 @@ const tocEntries = notionHeadingEntries(blocks);
   description={post.excerpt || siteConfig.description}
   ogImage={`/og/${ogImageKey(post)}.png`}
   ogType="article"
-  wideContent
   narrowContent
 >
   <article class:list={["post-detail", { "blog-post": post.type === "Post" }]}>
@@ -61,7 +60,7 @@ const tocEntries = notionHeadingEntries(blocks);
 
     {
       blocks.length > 0 ? (
-        <div class="content notion-content">
+        <div class="content">
           <NotionBlocks blocks={blocks} />
         </div>
       ) : (
@@ -146,6 +145,21 @@ const tocEntries = notionHeadingEntries(blocks);
   @media (min-width: 1024px) {
     .featured-image-wrap {
       padding-bottom: 50%;
+    }
+  }
+
+  .blog-post {
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem 1rem;
+      margin: 1rem 0 2rem;
+    }
+
+    .featured-image-wrap {
+      margin-bottom: 2rem;
+      border-radius: 1rem;
     }
   }
 </style>
