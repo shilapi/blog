@@ -70,7 +70,6 @@ const tocEntries = notionHeadingEntries(blocks);
   .post-detail {
     width: 100%;
     padding-block: 56px 80px;
-    font-family: "Pretendard", var(--font-sans);
   }
 
   .post-meta {
@@ -106,9 +105,21 @@ const tocEntries = notionHeadingEntries(blocks);
   .content {
     margin: 0;
     color: var(--foreground);
+    font-family:
+      "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+      "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
     font-size: 1rem;
-    line-height: 1.5;
+    font-weight: 400;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: anywhere;
     white-space: normal;
+  }
+
+  @media (max-width: 480px) {
+    .content {
+      font-size: 0.9375rem;
+    }
   }
 
   @media (min-width: 1024px) {

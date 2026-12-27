@@ -71,7 +71,7 @@ body.has-wide-content {
 }
 
 body.has-narrow-content {
-  --content-max-width: 780px;
+  --content-max-width: 44rem;
 }
 
 body.fills-viewport {
@@ -114,9 +114,13 @@ body.fills-viewport .site-footer {
     width: min(100% - 40px, 920px);
   }
 
+  .has-narrow-content {
+    --page-gutter: 1rem;
+  }
+
   .has-sidebar .site-main,
   .has-sidebar .site-footer {
-    width: min(100% - 40px, var(--content-max-width));
+    width: min(100% - 2 * var(--page-gutter, 20px), var(--content-max-width));
     margin-left: auto;
   }
 }
