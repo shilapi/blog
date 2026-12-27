@@ -49,7 +49,9 @@ html {
 }
 
 body {
-  --content-max-width: 1000px;
+  --page-gutter: 2rem;
+  --content-max-width: 920px;
+  --content-width: min(100% - 2 * var(--page-gutter), var(--content-max-width));
   position: relative;
   isolation: isolate;
   margin: 0;
@@ -81,19 +83,29 @@ body.fills-viewport .site-footer {
 }
 
 .container {
-  width: min(100% - 64px, var(--content-max-width));
-  margin: 0 auto;
+  width: var(--content-width);
+  margin-inline: auto;
+}
+
+@media (width > 760px) {
+  body:has([data-article-toc]) {
+    --page-gutter: clamp(9rem, 16vw, 12rem);
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    --page-gutter: 1.25rem;
+  }
+
+  body.has-narrow-content {
+    --page-gutter: 1rem;
+  }
 }
 
 ::selection {
   color: var(--foreground);
   background: var(--accent-soft);
-}
-
-@media (max-width: 760px) {
-  .container {
-    width: min(100% - 40px, var(--content-max-width));
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -121,11 +133,4 @@ body.landing {
 }
 .landing .site-footer {
   padding-bottom: calc(min(8.4vh, 64px) + 1rem);
-}
-
-@media (min-width: 761px) and (max-width: 1040px) {
-  body:has([data-article-toc]) .container {
-    width: min(44rem, 100% - 12rem);
-    margin-left: max(2rem, 100% - 54rem);
-  }
 }

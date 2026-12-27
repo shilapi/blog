@@ -43,26 +43,18 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
   document
     .querySelectorAll<HTMLElement>("[data-article-toc]")
     .forEach((toc) => {
-      const article = document.querySelector<HTMLElement>(".post-detail");
       const entries = Array.from(
         toc.querySelectorAll<HTMLAnchorElement>("[data-toc-entry]"),
       );
       const reducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       );
-      if (!article || entries.length === 0) return;
 
       const headings = entries.map((entry) => {
         const id = decodeURIComponent(entry.hash.slice(1));
         return document.getElementById(id);
       });
       let progressFrame = 0;
-      const positionToc = () => {
-        toc.style.setProperty(
-          "--article-right",
-          `${article.getBoundingClientRect().right}px`,
-        );
-      };
 
       const updateProgress = () => {
         cancelAnimationFrame(progressFrame);
@@ -98,10 +90,7 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
         });
       });
 
-      positionToc();
       updateProgress();
-      document.fonts.ready.then(positionToc);
-      window.addEventListener("resize", positionToc, { passive: true });
       window.addEventListener("resize", updateProgress, { passive: true });
       window.addEventListener("scroll", updateProgress, { passive: true });
     });
@@ -109,7 +98,7 @@ const hasHeadingOne = entries.some((entry) => entry.level === 1);
 
 <style>
   .article-toc {
-    --start: calc(var(--article-right) + 1.5rem);
+    --start: calc(50% + var(--content-width) / 2 + 1.5rem);
     left: var(--start);
     box-sizing: border-box;
     position: fixed;

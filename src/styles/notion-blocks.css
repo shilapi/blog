@@ -83,7 +83,7 @@
   margin: 1.25rem 0;
   padding: 0.6rem 1.1rem;
   color: var(--muted);
-  border-left: 3px solid var(--border);
+  border-left: 3px solid var(--accent);
   font-size: 1em;
   white-space: pre-wrap;
   word-break: break-word;
@@ -126,9 +126,7 @@
   margin: 4px 0;
   padding: 16px 16px 16px 12px;
   align-items: center;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--border) 20%, transparent);
+  background: var(--tile-fill);
 }
 
 .notion-blocks .notion-callout-body {
@@ -217,7 +215,8 @@
 }
 
 .notion-blocks figcaption {
-  padding: 6px 0 6px 2px;
+  padding: 0.625rem 0 0;
+  text-align: center;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.4;
@@ -346,4 +345,29 @@
   .notion-blocks .notion-column {
     width: 100%;
   }
+}
+
+/* Keep falling glyphs visible in the gaps, clear of the text itself. */
+.notion-blocks
+  > :is(
+    p,
+    h2,
+    h3,
+    h4,
+    ul,
+    ol,
+    details,
+    .notion-table-wrap,
+    .notion-link,
+    .notion-file,
+    .notion-equation
+  ) {
+  background: var(--background);
+}
+.notion-blocks :is(.notion-image, .notion-callout, .notion-code-shell) {
+  margin-block: 1.25rem;
+}
+
+.notion-blocks > :is(ol, ul) + .notion-code-shell {
+  margin-top: 0;
 }

@@ -74,21 +74,21 @@ const items = Array.isArray(Astro.props.richText)
 
   .notion-code {
     padding: 0.2em 0.4em;
-    border-radius: 3px;
-    background: color-mix(in srgb, var(--border) 28%, transparent);
     font-family: var(--font-mono);
     font-size: 85%;
+    color: var(--accent-strong);
+    background: var(--surface-hover);
+    box-decoration-break: clone;
   }
-
-  a {
-    color: inherit;
-    border-bottom: 0.05em solid var(--muted);
-    opacity: 0.7;
+  .notion-rich-text a {
+    color: var(--accent-strong);
     overflow-wrap: anywhere;
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.22em;
   }
 
-  a:hover {
-    opacity: 1;
+  .notion-rich-text a:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
   }
 </style>
