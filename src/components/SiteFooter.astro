@@ -35,6 +35,10 @@ const normalizedPath = Astro.url.pathname.replace(/\/$/, "") || "/";
     border-top: 1px solid var(--border);
   }
 
+  :global(.has-narrow-content) .site-footer {
+    background: var(--background);
+  }
+
   .site-footer > span,
   .footer-navigation {
     font-family: var(--font-mono);

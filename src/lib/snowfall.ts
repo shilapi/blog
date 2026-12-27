@@ -36,6 +36,10 @@ export function startSnow(layer: HTMLElement) {
   const contexts = Array.from(layer.querySelectorAll("canvas"), (canvas) =>
     canvas.getContext("2d")!,
   );
+  // A few small masks reveal the same stationary grid in article whitespace.
+  // Keep the two gutter buffers small and avoid measuring text on scroll.
+  const article = main.querySelector(".post-detail");
+  const accents: CanvasRenderingContext2D[] = [];
   const ctx = contexts[0];
   const colors = [glyphTile(ctx, gold), glyphTile(ctx, ice)];
   const bank = glyphTile(ctx);
@@ -47,13 +51,18 @@ export function startSnow(layer: HTMLElement) {
     limit = new Float32Array();
   let elapsed = 0;
   let bankPath: Path2D | undefined;
-  function spawn(tone: number, scattered = false) {
+  function spawn(tone: number, scattered = false, interior = false) {
     const r = 4 + Math.random() ** 1.4 * (width < 700 ? 1.5 : 3);
     // Sample only the two visible gutters on reading and archive pages.
     const offset = Math.random() * span;
     return {
       tone,
-      x: home || offset < left ? offset : right + offset - left,
+      interior,
+      x: interior
+        ? left + Math.random() * (right - left)
+        : home || offset < left
+          ? offset
+          : right + offset - left,
       y: scattered ? Math.random() * height : -r * 1.5,
       phase: Math.random() * Math.PI * 2,
       r,
@@ -62,6 +71,23 @@ export function startSnow(layer: HTMLElement) {
     };
   }
   let flakes: ReturnType<typeof spawn>[] = [];
+
+  function drawAccent(
+    context: CanvasRenderingContext2D,
+    flake: ReturnType<typeof spawn>,
+  ) {
+    const { x, y, r, tone } = flake;
+    const dx = Math.floor(x) - 8,
+      dy = Math.floor(y) - 8;
+    context.canvas.style.transform = `translate(${dx}px,${dy}px)`;
+    context.setTransform(1, 0, 0, 1, -dx, -dy);
+    context.clearRect(dx, dy, 16, 16);
+    context.beginPath();
+    context.arc(x, y, r, 0, Math.PI * 2);
+    context.globalAlpha = 0.48 * flake.brightness;
+    context.fillStyle = colors[tone];
+    context.fill();
+  }
 
   // Deposit a soft mound on adjacent columns, up to a rolling snow line.
   function settle(x: number, r: number) {
@@ -90,6 +116,7 @@ export function startSnow(layer: HTMLElement) {
     elapsed += dt;
     for (const context of contexts) context.clearRect(0, 0, width, height);
     const wind = 2 * Math.sin(elapsed * 0.35);
+    let accent = 0;
     for (const flake of flakes) {
       const { phase, r } = flake;
       flake.x += dt * (5 * Math.sin(elapsed * 0.61 + phase) + wind);
@@ -98,8 +125,12 @@ export function startSnow(layer: HTMLElement) {
       const col = Math.min(cols - 1, Math.max(0, Math.floor(x / cellWidth)));
       const landed = y + r >= height - depth[col];
       if (dt > 0 && (landed || x < -r || x > width + r)) {
-        if (landed) settle(x, r);
-        Object.assign(flake, spawn(flake.tone));
+        if (landed && !flake.interior) settle(x, r);
+        Object.assign(flake, spawn(flake.tone, false, flake.interior));
+      }
+      if (flake.interior) {
+        drawAccent(accents[accent++], flake);
+        continue;
       }
       // Fade toward the column. Only the rim of a flake can cross its edge.
       const distance = Math.max(left - flake.x, flake.x - right);
@@ -212,6 +243,20 @@ export function startSnow(layer: HTMLElement) {
       Math.max(home ? 0 : 12, Math.ceil((span * h) / 16600)),
     );
     flakes = Array.from({ length: pairs * 2 }, (_, i) => spawn(i % 2, true));
+    if (article) {
+      const count = 2 * Math.min(12, Math.ceil(((right - left) * h) / 58000));
+      while (accents.length > count) accents.pop()!.canvas.remove();
+      for (let i = 0; i < count; i++) {
+        if (!accents[i]) {
+          const mask = document.createElement("canvas");
+          mask.width = mask.height = 16;
+          mask.style.position = "absolute";
+          layer.append(mask);
+          accents.push(mask.getContext("2d")!);
+        }
+        flakes.push(spawn(i % 2, true, true));
+      }
+    }
     setAnimation(draw, true);
   });
   observer.observe(layer);

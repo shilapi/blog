@@ -126,7 +126,7 @@
   margin: 4px 0;
   padding: 16px 16px 16px 12px;
   align-items: center;
-  background: var(--tile-fill);
+  background: color-mix(in srgb, white 5.5%, var(--background));
 }
 
 .notion-blocks .notion-callout-body {
@@ -348,20 +348,10 @@
 }
 
 /* Keep falling glyphs visible in the gaps, clear of the text itself. */
-.notion-blocks
-  > :is(
-    p,
-    h2,
-    h3,
-    h4,
-    ul,
-    ol,
-    details,
-    .notion-table-wrap,
-    .notion-link,
-    .notion-file,
-    .notion-equation
-  ) {
+:is(.notion-blocks, .notion-column)
+  > :not(p, .notion-columns, .notion-callout, .notion-code-shell),
+.notion-blocks p > .notion-rich-text,
+.notion-blocks :is(.notion-link, .notion-file) {
   background: var(--background);
 }
 .notion-blocks :is(.notion-image, .notion-callout, .notion-code-shell) {
@@ -388,7 +378,7 @@
 
   .notion-blocks .notion-callout {
     border: 1px solid var(--border);
-    background: color-mix(in srgb, var(--border) 20%, transparent);
+    background: color-mix(in srgb, var(--border) 20%, var(--background));
   }
   .notion-blocks :is(.notion-image img, .notion-callout, .notion-video) {
     border-radius: 0.75rem;
