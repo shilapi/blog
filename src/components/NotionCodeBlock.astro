@@ -1,14 +1,25 @@
 ---
+import { codeToTokens } from "shiki";
+import { notionCodeLanguage } from "../lib/notion-code";
+
 interface Props {
   text: string;
   language?: string;
 }
 
 const { text, language } = Astro.props;
-const languageClass = language ? `language-${language}` : undefined;
+const lang = notionCodeLanguage(language);
+const highlighted =
+  lang === "text"
+    ? null
+    : await codeToTokens(text, {
+        lang,
+        theme: "tokyo-night",
+        colorReplacements: { "#51597d": "var(--code-comment, #51597d)" },
+      });
 ---
 
-<div class="notion-code-shell">
+<div class="notion-code-shell" data-language={language?.trim() || "plain text"}>
   <button
     class="notion-code-copy"
     type="button"
@@ -18,10 +29,17 @@ const languageClass = language ? `language-${language}` : undefined;
     copy
   </button>
   <pre
-    class:list={["notion-code-block", languageClass]}
-    tabindex="0"
-    set:text={text}
-  />
+    class:list={["notion-code-block", `language-${lang}`]}
+    tabindex="0"><code>{
+    highlighted
+      ? highlighted.tokens.map((line, index) => [
+          index > 0 ? "\n" : "",
+          ...line.map((token) => (
+            <span style={{ color: token.color }}>{token.content}</span>
+          )),
+        ])
+      : text
+  }</code></pre>
 </div>
 
 <style>
@@ -67,6 +85,10 @@ const languageClass = language ? `language-${language}` : undefined;
     scrollbar-color: transparent transparent;
     scrollbar-width: thin;
     white-space: pre;
+  }
+
+  .notion-code-block code {
+    font: inherit;
   }
 
   .notion-code-block[data-scrolling="true"] {
