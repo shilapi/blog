@@ -28,6 +28,16 @@ const { title, backHref, archive } = Astro.props;
     text-wrap: balance;
     background: var(--background);
   }
+  :global(.blog-post) .page-heading {
+    display: block;
+  }
+  :global(.blog-post) h1 {
+    margin-top: 2rem;
+    font-family: var(--font-mono);
+    color: var(--foreground);
+    font-weight: 600;
+    line-height: 1.25;
+  }
   .archive h1 {
     font-family: var(--font-mono);
     letter-spacing: -0.055em;

@@ -1,86 +1,62 @@
 ---
 import SnowScene from "./SnowScene.astro";
 import { siteConfig } from "../config";
-const path = Astro.url.pathname;
-const home = path === "/";
-const links = [
-  ["posts", "/posts/"],
-  ["projects", "/#projects"],
-  ["about", "/about/"],
-];
+const home = Astro.url.pathname === "/";
 ---
 
 <header class:list={["mast", { home }]}>
   <SnowScene />
   {
     !home && (
-      <div class="bar container">
-        <a class="logo" href="/">
-          {siteConfig.brandName}
-        </a>
-        <nav aria-label="主导航">
-          {links.map(([label, href]) => (
-            <a
-              href={href}
-              aria-current={
-                path === href
-                  ? "page"
-                  : path.startsWith(href)
-                    ? "location"
-                    : undefined
-              }
-            >
-              ~/{label}
-            </a>
-          ))}
-        </nav>
-      </div>
+      <a class="brand" href="/">
+        {siteConfig.brandName}
+      </a>
     )
   }
 </header>
+
 <style>
   .home {
     position: absolute;
     inset: 0;
     pointer-events: none;
   }
-  .bar,
-  nav {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .bar {
-    justify-content: space-between;
-    gap: 1.3rem;
-    padding-block: clamp(2rem, 5vw, 4.5rem) clamp(2.75rem, 6vw, 5rem);
-    font-family: var(--font-mono);
-  }
-  .logo {
-    font-size: clamp(1.4rem, 3vw, 2rem);
-    font-weight: 700;
-    letter-spacing: -0.065em;
-  }
-  .logo::after {
-    content: "";
-    display: inline-block;
-    width: 0.46em;
-    height: 0.9em;
-    vertical-align: -0.08em;
-    margin-left: 0.12em;
-    background: var(--accent);
-  }
-  nav {
-    font-size: clamp(0.8rem, 1.5vw, 0.95rem);
-    gap: clamp(1rem, 3vw, 2rem);
-  }
-  a {
-    color: inherit;
+
+  .brand {
+    position: fixed;
+    z-index: 6;
+    top: 2rem;
+    left: 2rem;
+    color: var(--foreground);
+    font: 700 0.9rem var(--font-mono);
+    letter-spacing: -0.04em;
     text-decoration: none;
+    transition: color 160ms ease;
   }
-  a[aria-current],
-  a:hover,
-  a:focus-visible {
+
+  .brand:is(:hover, :focus-visible, :active) {
     color: var(--accent);
+  }
+
+  /* Reserve a strip above the text when the left margin cannot fit the brand. */
+  @media (max-width: 64rem) {
+    .mast:not(.home) {
+      height: 3rem;
+    }
+    .mast:not(.home)::before {
+      content: "";
+      position: fixed;
+      z-index: 5;
+      inset: 0 0 auto;
+      height: 3rem;
+      background: var(--background);
+    }
+    .brand {
+      top: 1rem;
+      left: 1.25rem;
+    }
+    :global(html:has(.mast:not(.home))) {
+      scroll-padding-top: 3rem;
+    }
   }
 </style>

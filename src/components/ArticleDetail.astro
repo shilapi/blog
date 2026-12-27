@@ -27,7 +27,7 @@ const tocEntries = notionHeadingEntries(blocks);
   fillViewport
   narrowContent
 >
-  <article class="post-detail">
+  <article class:list={["post-detail", { "blog-post": post.type === "Post" }]}>
     <PageHeading
       title={post.title}
       backHref={post.type === "Post" ? "/posts/" : "/"}
@@ -74,7 +74,19 @@ const tocEntries = notionHeadingEntries(blocks);
 <style>
   .post-detail {
     width: 100%;
-    padding-bottom: 5rem;
+    padding-block: 56px 80px;
+  }
+
+  .blog-post {
+    --surface-hover: #211a36;
+    --foreground: #f0ebff;
+    --muted: #aaa0c1;
+    --subtle: #746987;
+    --border: #302744;
+    --border-strong: #4a3a68;
+    --accent: #bb86fc;
+    --accent-strong: #d1a7ff;
+    --accent-soft: #7c3aed;
   }
 
   .post-excerpt {
@@ -141,6 +153,9 @@ const tocEntries = notionHeadingEntries(blocks);
     .featured-image-wrap {
       padding-bottom: 50%;
     }
+  }
+  .blog-post .featured-image-wrap {
+    border-radius: 1rem;
   }
   .post-meta {
     display: flex;

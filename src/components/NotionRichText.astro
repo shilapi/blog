@@ -91,4 +91,8 @@ const items = Array.isArray(Astro.props.richText)
   .notion-rich-text a:is(:hover, :focus-visible) {
     text-decoration-color: currentColor;
   }
+
+  :global(.blog-post) .notion-code {
+    border-radius: 0.3em;
+  }
 </style>

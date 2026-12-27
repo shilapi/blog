@@ -371,3 +371,26 @@
 .notion-blocks > :is(ol, ul) + .notion-code-shell {
   margin-top: 0;
 }
+
+.blog-post {
+  .notion-blocks {
+    color: color-mix(in srgb, var(--foreground) 88%, var(--muted));
+  }
+
+  .notion-blocks :is(h2, h3, h4, .notion-bold) {
+    color: var(--foreground);
+  }
+
+  .notion-blocks blockquote {
+    border-color: var(--accent);
+    color: color-mix(in srgb, var(--muted) 60%, var(--foreground));
+  }
+
+  .notion-blocks .notion-callout {
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--border) 20%, transparent);
+  }
+  .notion-blocks :is(.notion-image img, .notion-callout, .notion-video) {
+    border-radius: 0.75rem;
+  }
+}

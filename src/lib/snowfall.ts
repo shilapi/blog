@@ -83,8 +83,8 @@ export function startSnow(canvas: HTMLCanvasElement) {
       flake.y += dt * flake.speed;
       const { x, y } = flake;
       const col = Math.min(cols - 1, Math.max(0, Math.floor(x / cellWidth)));
-      const landed = home && y + r >= height - depth[col];
-      if (dt > 0 && (landed || y > height + r || x < -r || x > width + r)) {
+      const landed = y + r >= height - depth[col];
+      if (dt > 0 && (landed || x < -r || x > width + r)) {
         if (landed) settle(x, r);
         Object.assign(flake, spawn(flake.tone));
       }
@@ -102,7 +102,6 @@ export function startSnow(canvas: HTMLCanvasElement) {
       ctx.fillStyle = colors[flake.tone];
       ctx.fill();
     }
-    if (!home) return;
     ctx.beginPath();
     ctx.moveTo(0, height);
     for (let i = 0; i < cols; i++) ctx.lineTo(i * cellWidth, height - depth[i]);
@@ -157,10 +156,17 @@ export function startSnow(canvas: HTMLCanvasElement) {
     canvas.height = Math.round(h * density);
     ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
     const cap = Math.min(64, h * 0.084);
+    // Taper the bank to zero before the reading column, even in narrow gutters.
+    const taper = Math.min(64, span / 3);
     limit = Float32Array.from({ length: cols }, (_, i) => {
       const x = i * cellWidth;
+      const distance = Math.max(left - x, x - right);
+      const scale = home
+        ? 1
+        : Math.min(1, Math.max(0, distance - cellWidth) / taper);
       return (
         cap *
+        scale *
         (0.69 +
           0.15 * Math.sin(x * 0.016) +
           0.094 * Math.cos(x * 0.035) +
@@ -171,7 +177,7 @@ export function startSnow(canvas: HTMLCanvasElement) {
       const index = Math.floor((i * oldDepth.length) / cols);
       return (
         max *
-        (oldDepth.length
+        (oldLimit[index] > 0
           ? oldDepth[index] / oldLimit[index]
           : reduced.matches
             ? 0.95

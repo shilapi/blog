@@ -132,6 +132,18 @@ const highlighted =
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
+
+  :global(.blog-post) .notion-code-shell {
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: #100d1a;
+  }
+  :global(.blog-post) .notion-code-shell::before {
+    background: color-mix(in srgb, var(--surface-hover) 45%, transparent);
+  }
+  :global(.blog-post) .notion-code-copy {
+    border-radius: 6px;
+  }
 </style>
 
 <script>

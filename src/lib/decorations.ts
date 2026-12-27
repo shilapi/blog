@@ -8,7 +8,6 @@ uniform vec3 placement[3];
 out vec3 color;
 out vec3 position;
 out vec3 local;
-out vec3 shadingNormal;
 flat out int part;
 mat2 rotate(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 void main(){
@@ -30,10 +29,10 @@ void main(){
     yaw-=.58;roll+=.18;
   }else if(id==1){
     p-=vec3(.62,.215,0.);
-    p.z+=max(0.,p.x-.65)*.19*sin(time*1.7);
-    yaw=.354+tilt.x*.18+.06*sin(phase);
-    pitch=.135+tilt.y*.07;
-    roll=.034*cos(phase);
+    // The nose points along -X. Positive Y rotation turns it toward +Z (viewer).
+    yaw=radians(30.+20.*time);
+    pitch=0.;
+    roll=0.;
   }else{
     p-=vec3(-1.46,-.24,.46);
     roll+=.13;
@@ -44,9 +43,9 @@ void main(){
     pose[i].yz=rotate(pitch)*pose[i].yz;
     pose[i].xy=rotate(roll)*pose[i].xy;
   }
-  shadingNormal=pose*((material.rgb-128.)/127.);
   position=pose*p;
-  vec2 screen=anchor.xy+(position.xy+vec2(.06*cos(phase),.1*sin(phase)))*anchor.z;
+  vec2 drift=id==1?vec2(0.):vec2(.06*cos(phase),.1*sin(phase));
+  vec2 screen=anchor.xy+(position.xy+drift)*anchor.z;
   gl_Position=vec4(screen*2./viewport-1.,-position.z*.22,1.);
 }`;
 const fragment = `#version 300 es
@@ -54,7 +53,6 @@ precision highp float;
 in vec3 color;
 in vec3 position;
 in vec3 local;
-in vec3 shadingNormal;
 flat in int part;
 out vec4 pixel;
 float noise(vec3 p){
@@ -89,18 +87,13 @@ vec3 plush(vec3 p){
     float stitch=abs(q.x-.37*q.y+.7*q.y*q.y);
     cloth*=1.-.5*(1.-smoothstep(.003,.014,stitch))*(1.-smoothstep(.125-.013*float(i),.152-.013*float(i),abs(q.y)));
   }
-  float folds=smoothstep(.62,1.04,p.x)*(1.-smoothstep(1.75,2.1,p.x));
-  cloth*=1.-.115*folds*pow(.5+.5*cos(44.*p.x+8.*p.y+4.*sin(3.*p.z)),4.);
   return cloth;
 }
 void main(){
   vec3 n=normalize(cross(dFdx(position),dFdy(position)));
   bool fabric=part==2||part==4;
   vec3 base=color;
-  if(fabric){
-    n=normalize(mix(n,normalize(shadingNormal),.84));
-    base=plush(local);
-  }
+  if(fabric) base=plush(local);
   float key=max(0.,dot(n,normalize(vec3(-.6,.81,.45))));
   float rim=max(0.,dot(n,normalize(vec3(.88,.55,-.33))));
   vec3 ambient=mix(vec3(.66,.59,.64),vec3(.71,.67,.76),.5+.5*n.y);
@@ -109,9 +102,14 @@ void main(){
   if(fabric){
     float edge=pow(1.-clamp(n.z,0.,1.),3.);
     lit+=vec3(.14,.16,.17)*edge;
-    lit=mix(lit,base*(.85+.31*n.y+.125*key),.66);
+    lit=mix(lit,base*(.84+.38*n.y+.19*key),.55);
     lit+=.14*smoothstep(.8,.98,base.r);
-    lit+=.067*noise(local*105.)+.043*noise(local*32.);
+    // Short brushed fibers stay attached to the cloth as the shark spins.
+    vec3 nap=vec3(local.x,local.y+.32*local.x,local.z);
+    float fibers=noise(nap*vec3(22.,66.,52.))+.55*noise(local*87.);
+    float pile=smoothstep(.12,.24,base.r)*(1.-.65*smoothstep(.52,.91,base.r));
+    float fuzz=1.-clamp(n.z,0.,1.);
+    lit+=pile*(.105*fibers+vec3(.11,.12,.13)*fuzz*fuzz*(1.+fibers));
   }else if(part==3){
     lit+=noise(local*61.)*.02;
   }
