@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import AsciiShark from "../components/AsciiShark.astro";
 import JumpTile from "../components/JumpTile.astro";
 import { serviceLinks, projectLinks, siteConfig } from "../config";
 
@@ -34,6 +35,7 @@ const sections = [localhostSection, ...configSections];
       <h1>{siteConfig.brandName}</h1>
       <p class="description">{siteConfig.description}</p>
     </div>
+    <AsciiShark />
   </section>
 
   <div class="link-sections">
@@ -63,7 +65,9 @@ const sections = [localhostSection, ...configSections];
 <style>
   .hero {
     --home-content-inset: 2rem;
-    padding-block: 72px 64px;
+    display: grid;
+    align-items: center;
+    padding-block: 24px 8px;
   }
 
   .ascii-heading {
@@ -77,14 +81,16 @@ const sections = [localhostSection, ...configSections];
   }
 
   .hero-content {
-    padding: 3.5rem var(--home-content-inset) 3rem;
+    grid-area: 1 / 1;
+    z-index: 1;
+    padding-inline-start: var(--home-content-inset);
   }
 
   h1 {
     max-width: 760px;
     margin: 1rem 0 0.9rem;
     font-family: var(--font-mono);
-    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-size: clamp(2.5rem, 5.4vw, 3.5rem);
     line-height: 1;
     letter-spacing: -0.055em;
   }
@@ -131,18 +137,22 @@ const sections = [localhostSection, ...configSections];
     font-size: 0.75rem;
   }
 
+  @media (max-width: 760px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 32px 0;
+      gap: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 11vw, 4rem);
+    }
+  }
+
   @media (max-width: 640px) {
     .hero,
     .link-sections {
       --home-content-inset: 1rem;
-    }
-
-    .hero {
-      padding-block: 48px 40px;
-    }
-
-    .hero-content {
-      padding-block: 2.5rem 2rem;
     }
 
     .link-grid {

@@ -1,0 +1,50 @@
+<ascii-shark aria-hidden="true">
+  <canvas width="1680" height="1008"></canvas>
+</ascii-shark>
+
+<style>
+  ascii-shark {
+    display: block;
+    grid-area: 1 / 1;
+    width: min(106%, 72vw);
+    justify-self: center;
+    /* Shift the centered rotation axis to three-fifths of the viewport. */
+    transform: translateX(10vw);
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 26%) 39%, black 68%);
+    aspect-ratio: 5 / 3;
+    pointer-events: none;
+  }
+
+  @media (max-width: 760px) {
+    ascii-shark {
+      grid-area: auto;
+      width: 100%;
+      transform: none;
+      mask-image: none;
+    }
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  import { renderShark } from "../lib/ascii-shark";
+
+  class AsciiShark extends HTMLElement {
+    private stop?: () => void;
+
+    connectedCallback() {
+      this.stop = renderShark(this.querySelector("canvas")!);
+    }
+
+    disconnectedCallback() {
+      this.stop?.();
+    }
+  }
+
+  customElements.define("ascii-shark", AsciiShark);
+</script>
